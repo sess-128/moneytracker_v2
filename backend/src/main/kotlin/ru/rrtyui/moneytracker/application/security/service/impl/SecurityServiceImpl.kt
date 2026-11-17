@@ -15,18 +15,28 @@ class SecurityServiceImpl(
     private val authenticationService: AuthenticationService,
     private val passwordEncoder: PasswordEncoder,
     private val userRepository: UserRepository,
-    private val successUserRegistrationMessage : String = "Successful registration user with username: %s"
-): SecurityService {
-    override fun loginUser(requestDto: UserLoginRequest):
-            UserTokenResponse = authenticationService.authentication(requestDto)
+) : SecurityService {
 
+    companion object {
+        private const val SUCCESSFUL_REGISTRATION_MESSAGE: String = "Successful registration user with username: %s"
+    }
 
-    override fun registerUser(requestDto: UserRegistrationRequest) : String {
+    override fun loginUser(requestDto: UserLoginRequest): UserTokenResponse =
+        authenticationService.authentication(requestDto)
+
+    override fun registerUser(requestDto: UserRegistrationRequest): String {
         userRepository.existByUsername(requestDto.username)
             .takeIf { it }
             ?.let { throw UserAlreadyExistsException("User already exists") }
+
         val encodePassword = passwordEncoder.encode(requestDto.password)
         userRepository.insertNewUser(requestDto, encodePassword)
-        return successUserRegistrationMessage.replace("%s", requestDto.username)
+
+        return SUCCESSFUL_REGISTRATION_MESSAGE.replace("%s", requestDto.username)
+    }
+
+    override fun refreshTokens(refreshToken: String): UserTokenResponse {
+        val authServiceImpl = authenticationService as AuthenticationServiceImpl
+        return authServiceImpl.refreshTokens(refreshToken)
     }
 }
