@@ -14,13 +14,9 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import ru.rrtyui.moneytracker.application.jwt.filter.JwtAccessFilter
 import ru.rrtyui.moneytracker.application.security.CustomAuthenticationProvider
 
-
 @Configuration
 @EnableWebSecurity
-class SecurityConfig(
-    private val jwtAccessFilter: JwtAccessFilter,
-    private val customAuthenticationProvider: CustomAuthenticationProvider
-) {
+class SecurityConfig {
 
     companion object {
         private val PUBLIC_ENDPOINTS = arrayOf(
@@ -30,7 +26,8 @@ class SecurityConfig(
             "/v3/api-docs/**",
             "/swagger-ui/**",
             "/swagger-ui.html",
-            "/swagger-resources/**"
+            "/swagger-resources/**",
+            "/webjars/**"
         )
     }
 
@@ -39,7 +36,11 @@ class SecurityConfig(
         config.authenticationManager
 
     @Bean
-    fun securityFilterChain(http: HttpSecurity): DefaultSecurityFilterChain {
+    fun securityFilterChain(
+        http: HttpSecurity,
+        jwtAccessFilter: JwtAccessFilter,
+        customAuthenticationProvider: CustomAuthenticationProvider
+    ): DefaultSecurityFilterChain {
         http
             .csrf { it.disable() }
             .authenticationProvider(customAuthenticationProvider)

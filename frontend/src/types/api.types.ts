@@ -13,7 +13,10 @@ export interface UserRegistrationRequest {
 }
 
 export interface UserTokenResponse {
-  token: string
+  accessToken: string
+  refreshToken: string
+  tokenType: string
+  expiresIn: number
 }
 
 export interface UserInfoResponse {

@@ -5,47 +5,47 @@ import { useAuthStore } from '@/store/authStore'
 import type { UserLoginRequest, UserRegistrationRequest } from '@/types/api.types'
 
 export const useLogin = () => {
-  const { setToken } = useAuthStore()
+  const { setTokens } = useAuthStore()
   const navigate = useNavigate()
 
   return useMutation({
     mutationFn: (data: UserLoginRequest) => authApi.login(data),
-    onSuccess: ({ token }) => {
-      setToken(token)
+    onSuccess: ({ accessToken, refreshToken }) => {
+      setTokens(accessToken, refreshToken)
       navigate('/', { replace: true })
     },
   })
 }
 
 export const useRegister = () => {
-  const { setToken } = useAuthStore()
+  const { setTokens } = useAuthStore()
   const navigate = useNavigate()
 
   return useMutation({
     mutationFn: async (data: UserRegistrationRequest) => {
       await authApi.register(data)
-      const { token } = await authApi.login({ username: data.username, password: data.password })
-      return token
+      const { accessToken, refreshToken } = await authApi.login({ username: data.username, password: data.password })
+      return { accessToken, refreshToken }
     },
-    onSuccess: (token) => {
-      setToken(token)
+    onSuccess: ({ accessToken, refreshToken }) => {
+      setTokens(accessToken, refreshToken)
       navigate('/', { replace: true })
     },
   })
 }
 
 export const useCurrentUser = () => {
-  const token = useAuthStore((s) => s.token)
+  const accessToken = useAuthStore((s) => s.accessToken)
   const setUser = useAuthStore((s) => s.setUser)
 
   return useQuery({
     queryKey: ['me'],
     queryFn: async () => {
       const user = await authApi.getMe()
-      if (useAuthStore.getState().token === token) setUser(user)
+      if (useAuthStore.getState().accessToken === accessToken) setUser(user)
       return user
     },
-    enabled: Boolean(token),
+    enabled: Boolean(accessToken),
     staleTime: 5 * 60 * 1000,
   })
 }
