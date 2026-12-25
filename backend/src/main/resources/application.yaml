@@ -12,5 +12,6 @@ spring:
 application:
   mode: prod
 jwt:
-  accessTokenExpiration: ${JWT_TOKEN_EXPIRE_TIME}
+  accessTokenExpiration: ${JWT_ACCESS_TOKEN_EXPIRE_TIME:900000}
+  refreshTokenExpiration: ${JWT_REFRESH_TOKEN_EXPIRE_TIME:604800000}
   secret: ${JWT_TOKEN_SECRET}

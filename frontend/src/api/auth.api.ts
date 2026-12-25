@@ -14,6 +14,9 @@ export const authApi = {
   register: (data: UserRegistrationRequest) =>
     apiClient.post<string>(API_ENDPOINTS.auth.register, data).then((r) => r.data),
 
+  refresh: (data: { refreshToken: string }) =>
+    apiClient.post<UserTokenResponse>(API_ENDPOINTS.auth.refresh, data).then((r) => r.data),
+
   getMe: () =>
     apiClient.get<UserInfoResponse>(API_ENDPOINTS.auth.me).then((r) => r.data),
 }

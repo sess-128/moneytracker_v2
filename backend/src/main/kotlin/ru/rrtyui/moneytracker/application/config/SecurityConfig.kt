@@ -14,38 +14,49 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import ru.rrtyui.moneytracker.application.jwt.filter.JwtAccessFilter
 import ru.rrtyui.moneytracker.application.security.CustomAuthenticationProvider
 
-
 @Configuration
 @EnableWebSecurity
 class SecurityConfig {
+
+    companion object {
+        private val PUBLIC_ENDPOINTS = arrayOf(
+            "/api/v1/users/login",
+            "/api/v1/users/registration",
+            "/api/v1/users/refresh",
+            "/v3/api-docs/**",
+            "/swagger-ui/**",
+            "/swagger-ui.html",
+            "/swagger-resources/**",
+            "/webjars/**"
+        )
+    }
 
     @Bean
     fun authenticationManager(config: AuthenticationConfiguration): AuthenticationManager =
         config.authenticationManager
 
-
     @Bean
-    fun securityFilterChain(http: HttpSecurity, jwtAccessFilter: JwtAccessFilter, customAuthenticationProvider: CustomAuthenticationProvider
+    fun securityFilterChain(
+        http: HttpSecurity,
+        jwtAccessFilter: JwtAccessFilter,
+        customAuthenticationProvider: CustomAuthenticationProvider
     ): DefaultSecurityFilterChain {
         http
             .csrf { it.disable() }
             .authenticationProvider(customAuthenticationProvider)
-            .authorizeHttpRequests {
-                it
-                    .requestMatchers("/api/v1/users/login", "/api/v1/users/registration")
-                    .permitAll()
-                    .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
-                    .permitAll()
-                    .anyRequest()
-                    .fullyAuthenticated()
+            .authorizeHttpRequests { auth ->
+                auth
+                    .requestMatchers(*PUBLIC_ENDPOINTS).permitAll()
+                    .anyRequest().fullyAuthenticated()
             }
-            .sessionManagement {
-                it.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            .sessionManagement { session ->
+                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             }
             .addFilterBefore(jwtAccessFilter, UsernamePasswordAuthenticationFilter::class.java)
+
         return http.build()
     }
 
     @Bean
-    fun encoder(): PasswordEncoder = BCryptPasswordEncoder()
+    fun passwordEncoder(): PasswordEncoder = BCryptPasswordEncoder()
 }

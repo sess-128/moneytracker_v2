@@ -3,33 +3,45 @@ import { isTokenExpired } from '@/utils/token'
 import type { UserInfoResponse } from '@/types/api.types'
 
 interface AuthState {
-  token: string | null
+  accessToken: string | null
+  refreshToken: string | null
   user: UserInfoResponse | null
-  setToken: (token: string) => void
+  setTokens: (accessToken: string, refreshToken: string) => void
   setUser: (user: UserInfoResponse) => void
   logout: () => void
   isAuthenticated: () => boolean
+  hasValidRefreshToken: () => boolean
 }
 
-const storedToken = localStorage.getItem('auth_token')
-const initialToken = storedToken && !isTokenExpired(storedToken) ? storedToken : null
-if (storedToken && !initialToken) localStorage.removeItem('auth_token')
+const storedAccessToken = localStorage.getItem('auth_access_token')
+const storedRefreshToken = localStorage.getItem('auth_refresh_token')
+
+const initialAccessToken = storedAccessToken && !isTokenExpired(storedAccessToken) ? storedAccessToken : null
+const initialRefreshToken = initialAccessToken ? storedRefreshToken : null
+
+if (storedAccessToken && !initialAccessToken) localStorage.removeItem('auth_access_token')
+if (storedRefreshToken && !initialRefreshToken) localStorage.removeItem('auth_refresh_token')
 
 export const useAuthStore = create<AuthState>()((set, get) => ({
-  token: initialToken,
+  accessToken: initialAccessToken,
+  refreshToken: initialRefreshToken,
   user: null,
 
-  setToken: (token) => {
-    localStorage.setItem('auth_token', token)
-    set({ token, user: null })
+  setTokens: (accessToken, refreshToken) => {
+    localStorage.setItem('auth_access_token', accessToken)
+    localStorage.setItem('auth_refresh_token', refreshToken)
+    set({ accessToken, refreshToken, user: null })
   },
 
   setUser: (user) => set({ user }),
 
   logout: () => {
-    localStorage.removeItem('auth_token')
-    set({ token: null, user: null })
+    localStorage.removeItem('auth_access_token')
+    localStorage.removeItem('auth_refresh_token')
+    set({ accessToken: null, refreshToken: null, user: null })
   },
 
-  isAuthenticated: () => Boolean(get().token),
+  hasValidRefreshToken: () => Boolean(get().refreshToken),
+
+  isAuthenticated: () => Boolean(get().accessToken),
 }))

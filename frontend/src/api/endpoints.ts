@@ -4,6 +4,7 @@ export const API_ENDPOINTS = {
   auth: {
     login: `${V1}/users/login`,
     register: `${V1}/users/registration`,
+     refresh: `${V1}/users/refresh`,
     me: `${V1}/users/me`,
   },
   categories: {

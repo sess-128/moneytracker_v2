@@ -8,4 +8,6 @@ interface SecurityService {
     fun loginUser(requestDto: UserLoginRequest): UserTokenResponse
 
     fun registerUser(requestDto: UserRegistrationRequest): String
+
+    fun refreshTokens(refreshToken: String): UserTokenResponse
 }

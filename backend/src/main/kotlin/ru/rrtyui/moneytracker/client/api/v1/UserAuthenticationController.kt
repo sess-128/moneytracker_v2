@@ -14,6 +14,7 @@ import ru.rrtyui.moneytracker.application.security.data.UserPrincipal
 import ru.rrtyui.moneytracker.application.security.service.SecurityService
 import ru.rrtyui.moneytracker.client.RestConstants.API_V1
 import ru.rrtyui.moneytracker.client.RestConstants.USERS_URL
+import ru.rrtyui.moneytracker.client.request.RefreshTokenRequest
 import ru.rrtyui.moneytracker.client.request.UserLoginRequest
 import ru.rrtyui.moneytracker.client.request.UserRegistrationRequest
 import ru.rrtyui.moneytracker.client.response.UserInfoResponse
@@ -41,6 +42,15 @@ class UserAuthenticationController(
     ): ResponseEntity<String> =
         ok(securityService.registerUser(requestDto))
 
+    @PostMapping("/refresh")
+    @Operation(
+        summary = "Обновление токенов",
+        description = "Обновляет пару токенов (access + refresh) на основе валидного refresh токена. Используется когда access токен истек."
+    )
+    fun refreshToken(
+        @RequestBody requestDto: RefreshTokenRequest
+    ): ResponseEntity<UserTokenResponse> =
+        ok(securityService.refreshTokens(requestDto.refreshToken))
 
     @GetMapping("/me")
     @Operation(summary = "Кто я?", description = "Возвращает данные о текущем пользователе")

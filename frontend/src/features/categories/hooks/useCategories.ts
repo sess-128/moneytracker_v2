@@ -6,13 +6,13 @@ import type { CategoryCreateRequest, CategoryUpdateRequest } from '@/types/api.t
 export const CATEGORIES_QUERY_KEY = ['categories'] as const
 
 export const useCategories = () => {
-  const token = useAuthStore((s) => s.token)
+  const accessToken = useAuthStore((s) => s.accessToken)
 
   return useQuery({
     queryKey: CATEGORIES_QUERY_KEY,
     queryFn: categoriesApi.getAll,
     staleTime: 10 * 60 * 1000,
-    enabled: Boolean(token),
+    enabled: Boolean(accessToken),
   })
 }
 
